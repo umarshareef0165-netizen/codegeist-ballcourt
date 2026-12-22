@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BallCourt — RFI Ball-in-Court Receipt</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>🏀 BallCourt</h1>
+    <p class="sub">One holder. One clock. One hash-chained receipt. An RFI closes only when the answer <em>and</em> the final cost/schedule impact are both on record.</p>
+  </div>
+  <div class="top-actions">
+    <span id="chain-badge" class="badge">chain: …</span>
+    <button id="seed-btn" type="button">Reset demo seed (8 RFIs)</button>
+    <button id="refresh-btn" type="button">Refresh</button>
+  </div>
+</header>
+
+<div id="status" class="status" role="status"></div>
+
+<main class="grid">
+  <section class="card wide">
+    <h2>Court Board — open RFIs, worst first</h2>
+    <div class="table-wrap"><table id="board">
+      <thead><tr><th>RFI</th><th>Title</th><th>Holder</th><th>Overdue</th><th>Open</th><th>With holder</th><th>Close gate</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="cols">
+      <div><h3>Holder leaderboard</h3><ul id="leaderboard" class="plain"></ul></div>
+      <div><h3>Escalate today</h3><ul id="escalations" class="plain"></ul></div>
+    </div>
+  </section>
+
+  <section class="card" id="detail-card">
+    <h2 id="detail-title">Select an RFI</h2>
+    <div id="detail-body"><p>Click a Court Board row. RFI-103 is the demo star: answered, but the close gate is locked because no impact disposition is recorded.</p></div>
+
+    <form id="pass-form" class="action">
+      <h3>Pass the ball</h3>
+      <label>New holder
+        <select id="pass-to"></select>
+      </label>
+      <label>Reason <input id="pass-reason" required placeholder="Why is the ball moving?" /></label>
+      <button type="submit">Pass ball + write receipt</button>
+    </form>
+
+    <form id="answer-form" class="action">
+      <h3>Record answer</h3>
+      <label>Answer <textarea id="answer-text" required rows="3" placeholder="The actual answer, in full"></textarea></label>
+      <button type="submit">Record answer</button>
+    </form>
+
+    <form id="impact-form" class="action">
+      <h3>Record impact disposition</h3>
+      <label>Disposition
+        <select id="impact-disposition">
+          <option value="no-impact">no-impact (final)</option>
+          <option value="accepted">accepted (final)</option>
+          <option value="rejected">rejected (final)</option>
+          <option value="pending-change-order">pending-change-order (does NOT unlock close)</option>
+        </select>
+      </label>
+      <div class="row">
+        <label>Cost USD <input id="impact-cost" type="number" step="any" value="0" /></label>
+        <label>Schedule days <input id="impact-days" type="number" step="any" value="0" /></label>
+      </div>
+      <label>Note <input id="impact-note" placeholder="Optional note" /></label>
+      <button type="submit">Record impact</button>
+    </form>
+
+    <div class="action">
+      <h3>Close gate</h3>
+      <p id="gate-text">—</p>
+      <button id="close-btn" type="button" class="danger">Try to close RFI</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Prior answers (deterministic TF-IDF — not AI)</h2>
+    <p class="hint">Classic retrieval over RFIs a human actually answered. It never invents an answer.</p>
+    <form id="prior-form">
+      <label>New RFI question <textarea id="prior-q" rows="3" placeholder="fire smoke damper slab penetration firestop"></textarea></label>
+      <button type="submit">Find prior answers</button>
+    </form>
+    <div id="prior-results"></div>
+
+    <h2>Receipt export</h2>
+    <div class="row">
+      <button id="export-md-btn" type="button">Receipt pack (markdown)</button>
+      <button id="export-csv-btn" type="button">Full chain (CSV)</button>
+    </div>
+    <textarea id="export-out" rows="12" readonly placeholder="Export appears here — copy it into Confluence or a delay-claim pack."></textarea>
+
+    <h2>Receipts for selected RFI</h2>
+    <ol id="receipts" class="receipts"></ol>
+  </section>
+</main>
+
+<footer>
+  <p>Deterministic core: SHA-256 hash-chained receipts, no randomness. Timestamps are inputs, so hashes reproduce anywhere. Rovo agent actions are read-only; writes stay human.</p>
+</footer>
+<script src="./main.js"></script>
+</body>
+</html>

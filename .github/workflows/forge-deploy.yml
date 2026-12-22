@@ -1,0 +1,37 @@
+name: Forge deploy (BallCourt)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: ./node_modules/.bin/forge whoami
+      - name: Register app if manifest still has placeholder id
+        run: |
+          if grep -q "REPLACE-AFTER-FORGE-REGISTER" manifest.yml; then
+            ./node_modules/.bin/forge register --non-interactive ballcourt
+          fi
+      - run: npm run build:ui
+      - run: ./node_modules/.bin/forge lint
+      - run: ./node_modules/.bin/forge deploy --non-interactive
+      - run: ./node_modules/.bin/forge install --non-interactive --site umarshareef0165.atlassian.net --product jira
+      - name: Commit manifest app id back
+        run: |
+          if ! git diff --quiet manifest.yml; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add manifest.yml
+            git commit -m "chore: real Forge app id from register"
+            git push
+          fi

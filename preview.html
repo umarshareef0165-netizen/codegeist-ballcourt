@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>BallCourt — Court Board (local preview)</title>
+<!-- Local preview only, NOT the Forge UI. Serve: python3 -m http.server -d . 8000 -->
+<style>body{font-family:system-ui;margin:2rem;background:#0f172a;color:#e2e8f0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #334155;padding:.5rem;text-align:left}.late{color:#f87171;font-weight:700}code{color:#93c5fd}</style>
+<h1>🏀 BallCourt — Court Board</h1><p id="meta"></p><div id="board"></div>
+<h2>Holder leaderboard</h2><div id="lb"></div>
+<script type="module">
+import { handlers } from './src/index.js';
+const r = handlers.getCourtBoard({});
+meta.textContent = `Seed @ ${r.now} · chain ok=${r.chain.ok} · ${r.chain.receipts} receipts · head ${r.chain.headHash.slice(0,16)}…`;
+board.innerHTML = '<table><tr><th>RFI</th><th>Title</th><th>Holder</th><th>Overdue</th><th>Open</th><th>With holder</th><th>Gate missing</th></tr>' +
+  r.board.map(x=>`<tr><td><code>${x.id}</code></td><td>${x.title}</td><td>${x.holder.name}</td><td class="${x.overdueDays?'late':''}">${x.overdueDays}d</td><td>${x.daysOpen}d</td><td>${x.daysWithHolder}d</td><td>${x.gate.missing.join(', ')||'—'}</td></tr>`).join('') + '</table>';
+lb.innerHTML = '<table><tr><th>Holder</th><th>Open</th><th>Overdue</th><th>Total overdue days</th></tr>' +
+  r.leaderboard.map(x=>`<tr><td>${x.holder.name}</td><td>${x.open}</td><td>${x.overdue}</td><td>${x.totalOverdueDays}</td></tr>`).join('') + '</table>';
+</script>

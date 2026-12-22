@@ -16,6 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: ./node_modules/.bin/forge settings set usage-analytics false
       - run: ./node_modules/.bin/forge whoami
       - name: Register app if manifest still has placeholder id
         run: |

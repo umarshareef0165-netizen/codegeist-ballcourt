@@ -1,0 +1,27 @@
+{
+  "description": "BallCourt \u2014 RFI Ball-in-Court Receipt for Jira (Forge). Deterministic local core engine; zero LLM cost.",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "name": "ballcourt",
+  "private": true,
+  "scripts": {
+    "demo": "node src/demo.js",
+    "test": "node --test test/*.test.js",
+    "build:ui": "node scripts/build-ui.mjs",
+    "forge": "forge",
+    "lint": "forge lint"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.2.0",
+    "esbuild": "^0.28.2"
+  }
+}

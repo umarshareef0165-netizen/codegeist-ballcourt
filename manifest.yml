@@ -1,0 +1,115 @@
+# BallCourt — Forge manifest
+# App id is a placeholder until `forge register` (after `forge login` with
+# the user's own API token) writes the real id. No install link exists yet.
+# Rovo: agent + read-only actions are declared for sites with Rovo; the
+# current Free site (umarshareef0165.atlassian.net) has no in-product Rovo,
+# so the agent is NOT claimed as live-verified. Core Jira app does not
+# depend on it.
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-REGISTER
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+
+modules:
+  # Court Board: aging / holder leaderboard / escalation list
+  jira:projectPage:
+    - key: ballcourt-court-board
+      resource: main
+      resolver:
+        function: resolver
+      title: BallCourt — Court Board
+
+  # Per-issue panel: same Custom UI (board + detail + actions)
+  jira:issuePanel:
+    - key: ballcourt-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: BallCourt — Ball in Court
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  # Rovo AI agent (read-only actions; see honesty note above)
+  rovo:agent:
+    - key: ballcourt-agent
+      name: BallCourt Clerk
+      description: >-
+        Summarises an RFI's hash-chained receipt history, suggests prior
+        answers from answered RFIs, and drafts escalation messages for
+        overdue RFIs. Grounded only in BallCourt receipt facts.
+      prompt: >-
+        You are the BallCourt Clerk for construction RFIs. Answer only from
+        the facts returned by your actions; if a fact is not in the receipts,
+        say so plainly. Cite the receipt sequence number for every factual
+        claim. Copy numbers (days, dollars, hashes) verbatim, never compute
+        them yourself. You cannot pass the ball, record answers or impact,
+        close an RFI, or send messages — draft only, a human decides.
+      conversationStarters:
+        - Where does this RFI stand and who holds the ball?
+        - Has a similar RFI been answered before?
+        - Draft today's escalations.
+      actions:
+        - get-rfi-facts
+        - find-prior-answers
+        - get-escalation-list
+
+  action:
+    - key: get-rfi-facts
+      name: Get RFI facts
+      description: Holder, clocks, close-gate state and receipt chain for one RFI.
+      function: getRfiFactsFn
+      actionVerb: GET
+      inputs:
+        rfiId:
+          title: RFI id
+          type: string
+          required: true
+          description: BallCourt RFI id, for example RFI-103
+    - key: find-prior-answers
+      name: Find prior answers
+      description: Deterministic TF-IDF retrieval over previously answered RFIs (not AI).
+      function: findPriorAnswersFn
+      actionVerb: GET
+      inputs:
+        question:
+          title: New RFI question
+          type: string
+          required: true
+          description: The new RFI question text to match against answered RFIs
+        excludeId:
+          title: Exclude RFI id
+          type: string
+          required: false
+          description: Optional RFI id to exclude from results
+    - key: get-escalation-list
+      name: Get escalation list
+      description: Open RFIs overdue, worst first, with holder and missing gate items.
+      function: getEscalationListFn
+      actionVerb: GET
+      inputs:
+        minOverdueDays:
+          title: Minimum overdue days
+          type: integer
+          required: false
+          description: Only include RFIs overdue by at least this many days (default 1)
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getRfiFactsFn
+      handler: index.getRfiFacts
+    - key: findPriorAnswersFn
+      handler: index.findPriorAnswersAction
+    - key: getEscalationListFn
+      handler: index.getEscalationList
+
+resources:
+  - key: main
+    path: static/main/build
+
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+    - read:chat:rovo

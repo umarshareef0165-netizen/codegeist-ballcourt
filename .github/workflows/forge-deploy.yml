@@ -26,8 +26,9 @@ jobs:
       - run: npm run build:ui
       - run: ./node_modules/.bin/forge lint
       - run: ./node_modules/.bin/forge deploy --non-interactive
-      - run: ./node_modules/.bin/forge install --non-interactive --site umarshareef0165.atlassian.net --product jira --confirm-scopes
+      - run: ./node_modules/.bin/forge install --non-interactive --site umarshareef0165.atlassian.net --product jira --confirm-scopes --environment development
       - name: Commit manifest app id back
+        if: always()
         run: |
           if ! git diff --quiet manifest.yml; then
             git config user.name "github-actions[bot]"

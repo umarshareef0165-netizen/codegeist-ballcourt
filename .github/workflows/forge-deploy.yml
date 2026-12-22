@@ -21,12 +21,12 @@ jobs:
       - name: Register app if manifest still has placeholder id
         run: |
           if grep -q "REPLACE-AFTER-FORGE-REGISTER" manifest.yml; then
-            ./node_modules/.bin/forge register --non-interactive ballcourt
+            ./node_modules/.bin/forge register --non-interactive ballcourt --personal -y
           fi
       - run: npm run build:ui
       - run: ./node_modules/.bin/forge lint
       - run: ./node_modules/.bin/forge deploy --non-interactive
-      - run: ./node_modules/.bin/forge install --non-interactive --site umarshareef0165.atlassian.net --product jira
+      - run: ./node_modules/.bin/forge install --non-interactive --site umarshareef0165.atlassian.net --product jira --confirm-scopes
       - name: Commit manifest app id back
         run: |
           if ! git diff --quiet manifest.yml; then

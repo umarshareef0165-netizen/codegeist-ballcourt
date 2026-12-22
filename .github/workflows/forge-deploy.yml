@@ -21,7 +21,7 @@ jobs:
       - name: Register app if manifest still has placeholder id
         run: |
           if grep -q "REPLACE-AFTER-FORGE-REGISTER" manifest.yml; then
-            ./node_modules/.bin/forge register --non-interactive ballcourt --personal -y
+            ./node_modules/.bin/forge register --non-interactive ballcourt -s bba85791-d331-46f4-b1f1-c49d88f3d5ed -y
           fi
       - run: npm run build:ui
       - run: ./node_modules/.bin/forge lint

@@ -6,7 +6,7 @@
 # so the agent is NOT claimed as live-verified. Core Jira app does not
 # depend on it.
 app:
-  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-REGISTER
+  id: ari:cloud:ecosystem::app/7b8f18b4-32d5-437d-9c5b-c06d0fa152db
   runtime:
     name: nodejs24.x
     memoryMB: 256

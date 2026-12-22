@@ -124,3 +124,6 @@ export async function findPriorAnswersAction(payload) {
 export async function getEscalationList(payload) {
   return dispatch('get-escalation-list', payload ?? {});
 }
+
+
+handlers.getCourtBoard = handlers.getBoard;
